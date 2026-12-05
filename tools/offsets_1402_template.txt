@@ -1,0 +1,37 @@
+# offsets_1402_template.txt
+# 14.02 kernel offsets — extracted from g_ksdk_offsets_1402 / g_phantomhen_offsets_1402
+# kbase-relative values from your project's tables/ksdk_offsets.h
+#
+# usage:
+#   py tools\extract_sigs.py kernel_1402.bin tools\offsets_1402_template.txt --siglen 14
+#
+# kbase=0 means offsets are file offsets (kbase-relative from ksdk table).
+# kernel_1402.bin path: wherever you dumped 14.02 (Desktop\14.02 Jailbreak\ or similar)
+
+kbase=0x0000000000000000
+
+# --- functions (from g_ksdk_offsets_1402, indices 29/30) ---
+# IMP_COPYINSTR = [29] = 0x002be1f0  (not what we want but close — see note below)
+# IMP_COPYOUT   = [30] = 0x002bdc50
+#
+# copyin() is NOT in the ksdk table.  It lives just before copyout in the same
+# source file.  Run find_copyin.py to locate it, or search the dump manually:
+#   grep-binary: 48 85 D2 74 -- 48 85 F6 (test rdx,rdx; je; test rsi,rsi)
+# FILL the result here when found:
+copyin=0x0000000000000000       # FILL via find_copyin.py
+
+copyout=0x002bdc50              # IMP_COPYOUT [30]
+
+# setuid() syscall handler is not in the ksdk table directly.
+# It lives in sysent[23].handler.  Run find_setuid.py to extract it,
+# or look at sysent offset below and read sysent[23].sy_call from the dump.
+# FILL the result here when found:
+setuid=0x0000000000000000       # FILL via find_setuid.py
+
+# --- RIP-relative pointer gadgets (ksdk indices 63-66) ---
+# These are FILE OFFSETS of the LEA/MOV instruction that references the global.
+# extract_sigs.py will zero out the 4-byte displacement at index 3.
+prison0=0x0111fa18              # IMP_PRISON0   [63]
+rootvnode=0x02136e90            # IMP_ROOTVNODE [64]
+allproc=0x01b28538              # IMP_ALLPROC   [65]
+sysent=0x01102b70               # IMP_SYSENTS   [66]
